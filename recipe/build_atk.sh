@@ -29,9 +29,9 @@ if [[ "${CONDA_BUILD_CROSS_COMPILATION:-0}" == "1" ]]; then
         export PKG_CONFIG_PATH=${BUILD_PREFIX}/lib/pkgconfig
         export host_alias=$build_alias
 
-        # Unset them as we're ok with builds that are either slow or non-portable
+        # Keep CPPFLAGS for system include settings
+        export CPPFLAGS=${CPPFLAGS//$PREFIX/$BUILD_PREFIX}
         unset CFLAGS
-        unset CPPFLAGS
 
         meson setup native-build \
             "${meson_config_args[@]}" \

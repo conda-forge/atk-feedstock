@@ -13,10 +13,14 @@ source:
   sha256: ac4de2a4ef4bd5665052952fe169657e65e895c5057dffb3c2a810f6191a0c36
 
 build:
-  number: 3
+  number: 5
   skip: true  # [win and vc<14]
   run_exports:
     - atk-{{ abi_version }} >={{ version }}
+  ignore_run_exports_from:
+    # Needed to generate introspection files during build, but not
+    # actually at runtime.
+    - libgirepository
 
 outputs:
   - name: atk-{{ abi_version }}
@@ -38,6 +42,7 @@ outputs:
         - zlib  # [build_platform != target_platform]
       host:
         - glib
+        - libgirepository
         - libintl-devel  # [not linux]
         - zlib
       run:
