@@ -13,7 +13,7 @@ source:
   sha256: ac4de2a4ef4bd5665052952fe169657e65e895c5057dffb3c2a810f6191a0c36
 
 build:
-  number: 5
+  number: 6
   skip: true  # [win and vc<14]
   run_exports:
     - atk-{{ abi_version }} >={{ version }}
@@ -24,29 +24,32 @@ build:
 
 outputs:
   - name: atk-{{ abi_version }}
-    script: build_atk.sh  # [unix]
+    # atk was merged into at-spi2-core upstream, so on linux this output is
+    # empty and only pulls in at-spi2-core, which ships the same files.
+    script: build_atk.sh  # [osx]
     script: bld_atk.bat  # [win]
     build:
       run_exports:
         - atk-{{ abi_version }} >={{ version }}
     requirements:
-      build:
-        - meson
-        - gobject-introspection
-        - ninja
-        - python >=3.6
-        - pkgconf
-        - {{ compiler('c') }}
-        - {{ stdlib('c') }}
-        - glib  # [build_platform != target_platform]
-        - zlib  # [build_platform != target_platform]
-      host:
-        - glib
-        - libgirepository
+      build:  # [not linux]
+        - meson  # [not linux]
+        - gobject-introspection  # [not linux]
+        - ninja  # [not linux]
+        - python >=3.6  # [not linux]
+        - pkgconf  # [not linux]
+        - {{ compiler('c') }}  # [not linux]
+        - {{ stdlib('c') }}  # [not linux]
+        - glib  # [not linux and build_platform != target_platform]
+        - zlib  # [not linux and build_platform != target_platform]
+      host:  # [not linux]
+        - glib  # [not linux]
+        - libgirepository  # [not linux]
         - libintl-devel  # [not linux]
-        - zlib
+        - zlib  # [not linux]
       run:
-        - libglib
+        - at-spi2-core >=2.58.3  # [linux]
+        - libglib  # [not linux]
       run_constrained:
         - atk-{{ abi_version }} {{ version }}
 
